@@ -14,6 +14,6 @@ readme = "README.md"
 
 import {
   "moonbit-community/sqlite3@0.2.5",
-  "moonbit-community/html@0.2.4",
+  "moonbit-community/html@0.2.5",
   "moonbitlang/x@0.5.10",
 }
