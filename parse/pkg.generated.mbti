@@ -8,6 +8,8 @@ import {
 // Values
 pub fn cli(Array[String]) -> @core.CliAction raise @core.ConfigError
 
+pub fn cli_help() -> String
+
 pub fn decode(String) -> String raise @core.ConfigError
 
 pub fn encode(String) -> String

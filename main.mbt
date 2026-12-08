@@ -1,35 +1,8 @@
 ///|
-let help : String =
-  #|Usage: sqlmap (-u URL | -m URL_FILE | -r HTTP_REQUEST_FILE) [options]
-  #|  --data DATA           Form or JSON request body; defaults to POST
-  #|  -X, --method METHOD   HTTP method; --force-ssl forces HTTPS
-  #|  -p NAMES              Parameter names; optional query:/form:/json:/cookie:/header: prefix
-  #|  -H, --header K:V      Repeatable request header; --cookie COOKIE
-  #|  --technique BEUT      B boolean, E error, U UNION, T PostgreSQL time detection
-  #|  --dbms DB             Database dialect hint; --prefix/--suffix context
-  #|  --union-cols 1-10     UNION column range; --time-sec 5 detection delay in seconds
-  #|  --string/--not-string/--regexp TEXT; --code STATUS; --text-only; --titles
-  #|  --timeout 30          Seconds per request; --retries 3 timeout retries
-  #|  --threads 1           Batch workers (1-10); targets on the same origin run serially
-  #|  --delay 0             Seconds between requests; --time-limit SECONDS runtime limit
-  #|  --drop-set-cookie     Ignore response cookies; --ignore-redirects disables redirects
-  #|  -f/--fingerprint; -b/--banner; --current-db; --dbs; --tables; --columns
-  #|  -D SCHEMA -T TABLE -C COLUMNS Metadata filters; SQLite/PostgreSQL only
-  #|  --crawl DEPTH         Same-origin breadth-first crawl; --crawl-exclude REGEXP
-  #|  --forms               Test forms; --crawl-max-pages 100 unique final pages per seed
-  #|  --output-dir DIR      Defaults to .sqlmap-output; -s FILE overrides the session path
-  #|  --fresh-queries       Bypass enumeration cache; --flush-session clears target cache
-  #|  --batch               Use default choices (this implementation has no prompts)
-  #|  --format text|json    Defaults to text; --output PATH writes the report to a file
-  #|  -h, --help            Show help
-  #|Exit codes: 0 complete with no findings; 1 findings; 2 configuration error or incomplete task (takes priority).
-  #|
-
-///|
 async fn run() -> Int32 {
   let action = @parse.cli(@env.args()[1:].to_owned())
   guard action is Run(config) else {
-    @stdio.stdout.text.write(help)
+    @stdio.stdout.text.write(@parse.cli_help())
     return 0
   }
   let options = config.options

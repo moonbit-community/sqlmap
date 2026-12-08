@@ -156,3 +156,97 @@ test "CLI rejects invalid headers, content types, selection and flags" {
   }
   assert_eq(@parse.cli(["--help"]), Help)
 }
+
+///|
+test "CLI accepts attached short values, grouped flags and SQL fragments" {
+  guard @parse.cli([
+      "-uhttp://example.test/?id=1", "-fb", "-Xpatch", "--data=id=2", "-Dpublic",
+      "-Titems", "-Cid,name", "-ssession.db", "--columns", "--prefix", "-1)", "--suffix",
+      "-- ", "--timeout=0.25",
+    ])
+    is Run(config) else {
+    fail("expected configuration")
+  }
+  assert_eq(config.url, "http://example.test/?id=1")
+  assert_eq(config.options.http_method, Some("PATCH"))
+  assert_eq(config.options.data, Some("id=2"))
+  assert_eq(config.options.timeout_ms, 250)
+  assert_eq(config.options.prefix, Some("-1)"))
+  assert_eq(config.options.suffix, Some("-- "))
+  assert_eq(config.options.session_file, Some("session.db"))
+  let enumeration = config.options.enumeration
+  assert_true(
+    enumeration.fingerprint && enumeration.banner && enumeration.columns,
+  )
+  assert_eq(enumeration.database, Some("public"))
+  assert_eq(enumeration.table, Some("items"))
+  assert_eq(enumeration.column, Some("id,name"))
+}
+
+///|
+test "CLI preserves repeated aliases, values and defaults between calls" {
+  let args = [
+    "--url=http://example.test/?id=1&name=alice", "-H", "X-Test: one", "--header=X-Test: two",
+    "-HX-Other: three", "-p", "id", "-pquery:name", "--timeout", "1", "--timeout=0.025",
+    "--method", "post", "-Xpatch", "--format=text", "--format=json", "--string",
+    "--help",
+  ]
+  let action = @parse.cli(args)
+  assert_eq(@parse.cli(args), action)
+  guard action is Run(config) else { fail("expected configuration") }
+  assert_eq(config.options.headers, [
+    { name: "X-Test", value: "one", },
+    { name: "X-Test", value: "two", },
+    { name: "X-Other", value: "three", },
+  ])
+  assert_eq(config.options.parameters, ["id", "query:name"])
+  assert_eq(config.options.timeout_ms, 25)
+  assert_eq(config.options.http_method, Some("PATCH"))
+  assert_eq(config.options.comparison.string, Some("--help"))
+  assert_eq(config.format, Json)
+  guard @parse.cli(["-u", "http://example.test/?id=1"]) is Run(defaults) else {
+    fail("expected defaults")
+  }
+  assert_eq(defaults.options, @core.Options::default())
+}
+
+///|
+test "CLI rejects missing or repeated inputs and malformed option syntax" {
+  for
+    args in [
+      [],
+      ["--batch"],
+      ["-u"],
+      ["-u", "http://example.test/?id=1", "--url=http://example.test/?id=2"],
+      ["-m", "a.txt", "-m", "b.txt"],
+      ["-r", "a.http", "-r", "b.http"],
+      ["-u", "http://example.test/?id=1", "--batch=true"],
+      ["-u", "http://example.test/?id=1", "--timeout"],
+      ["-u", "http://example.test/?id=1", "extra"],
+      ["-u", "http://example.test/?id=1", "--dump"],
+      ["-u", "http://example.test/?id=1", "--", "--batch"],
+    ] {
+    try @parse.cli(args) catch {
+      ConfigError(message) =>
+        assert_true(message.contains("Usage: sqlmap"), msg=message)
+    } noraise {
+      _ => fail("expected invalid arguments: \{Repr(args)}")
+    }
+  }
+}
+
+///|
+test "CLI help is generated from the options and bypasses required input" {
+  for flag in ["-h", "--help"] {
+    assert_eq(@parse.cli([flag]), Help)
+    assert_eq(@parse.cli(["--columns", flag]), Help)
+  }
+  let help = @parse.cli_help()
+  for
+    text in [
+      "Usage: sqlmap", "-h, --help", "-u, --url", "-m <url-file>", "-r <request-file>",
+      "-H, --header", "--columns", "--threads", "--suffix", "--format", "Exit codes:",
+    ] {
+    assert_true(help.contains(text), msg="missing help for \{text}")
+  }
+}

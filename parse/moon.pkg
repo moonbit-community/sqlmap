@@ -1,5 +1,6 @@
 import {
   "moonbit-community/sqlmap/core",
+  "moonbitlang/core/argparse",
   "moonbitlang/core/buffer",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/string",
