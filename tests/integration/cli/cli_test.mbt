@@ -31,6 +31,38 @@ async fn run_cli(args : Array[String]) -> @process.ProcessResult {
 }
 
 ///|
+async test "CLI help writes generated usage to stdout and exits successfully" {
+  for flag in ["-h", "--help"] {
+    let result = run_cli([flag])
+    assert_eq(result.exit_code, 0, msg=result.stderr_text())
+    assert_eq(result.stderr_text(), "")
+    assert_true(result.stdout_text().contains("Usage: sqlmap"))
+    assert_true(result.stdout_text().contains("-u, --url"))
+    assert_true(result.stdout_text().contains("--threads"))
+    assert_true(result.stdout_text().contains("Exit codes:"))
+  }
+}
+
+///|
+async test "CLI argument errors write usage to stderr and exit 2" {
+  for
+    args in [
+      [],
+      ["--unknown"],
+      ["-u"],
+      ["-m", "urls.txt", "-r", "request.http"],
+      ["-u", "http://example.test/?id=1", "--batch=true"],
+      ["-u", "http://example.test/?id=1", "--output"],
+    ] {
+    let result = run_cli(args)
+    assert_eq(result.exit_code, 2, msg=result.stderr_text())
+    assert_eq(result.stdout_text(), "")
+    assert_true(result.stderr_text().contains("Configuration error:"))
+    assert_true(result.stderr_text().contains("Usage: sqlmap"))
+  }
+}
+
+///|
 async test "CLI positive negative and incomplete exit codes with clean JSON stdout" {
   @support.with_fixture() <| fixture => {
     let dir = @fs.tmpdir(prefix="sqlmap-cli-codes-")
