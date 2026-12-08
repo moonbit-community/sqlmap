@@ -16,7 +16,7 @@ fn unhex(value : String) -> String? {
   }
   let bytes : Array[Byte] = []
   for i = 0; i < value.length(); i = i + 2 {
-    let n = @string.parse_int(value[i:i + 2].to_owned(), base=16) catch {
+    let n = @string.parse_int(value[i:i + 2].to_owned(), radix=16) catch {
       _ => return None
     }
     bytes.push(n.to_byte())

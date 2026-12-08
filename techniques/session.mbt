@@ -20,7 +20,7 @@ fn write_enumeration_cache(
   message : String,
 ) -> Unit {
   // Storage failures are nonfatal, including errors from custom implementations.
-  store.put(key, value.to_json().stringify()) catch {
+  store.put(key, @json.ToJson::to_json(value).stringify()) catch {
     err => issue(ctx, "session", "\{message}: \{err}", fatal=false)
   }
 }

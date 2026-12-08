@@ -74,7 +74,7 @@ pub async fn scan_batch(
       reports
     }
   })
-  let groups = @async.all(tasks, max_concurrent=options.threads)
+  let groups = @async.all(tasks, max_concurrency=options.threads)
   let reports : Array[@core.ScanReport] = []
   for group in groups {
     reports.append(group)

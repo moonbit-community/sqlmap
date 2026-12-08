@@ -18,7 +18,7 @@ test "SQLite session versioned storage and bound keys" {
 ///|
 async test "SQLite session reopens atomically and rejects foreign or future formats" {
   let dir = @fs.tmpdir(prefix="sqlmap-session-")
-  defer @fs.rmdir(dir, recursive=true)
+  defer @fs.remove(dir, recursive=true)
   let path = dir + "/session.sqlite3"
   {
     let s = @session.SqliteSession::open(path)

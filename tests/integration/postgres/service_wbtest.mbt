@@ -11,7 +11,7 @@ struct PgFixture {
 
 ///|
 fn PgFixture::url(self : PgFixture) -> String {
-  "http://127.0.0.1:\{self.server.addr.port()}"
+  "http://127.0.0.1:\{self.server.local_addr().port}"
 }
 
 ///|
@@ -102,7 +102,7 @@ async fn PgFixture::serve(self : PgFixture) -> Unit {
         "Error"
       },
     )
-    conn.write_string(response.body)
+    conn.text.write(response.body)
     conn.end_response()
   })
 }
