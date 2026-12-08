@@ -60,14 +60,16 @@ async fn discover(
     crawl_max_pages: 100,
   }
   let key = "crawl-v3:" +
-    digest(seed.request.to_json().stringify()) +
+    digest(@json.ToJson::to_json(seed.request).stringify()) +
     ":" +
-    digest(cache_options.to_json().stringify())
+    digest(@json.ToJson::to_json(cache_options).stringify())
   if options.flush_session && session is Some(store) {
     clear_session(
       ctx,
       store,
-      "crawl-v3:" + digest(seed.request.to_json().stringify()) + ":",
+      "crawl-v3:" +
+      digest(@json.ToJson::to_json(seed.request).stringify()) +
+      ":",
       "Failed to clear crawl cache",
     )
   }

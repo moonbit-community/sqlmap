@@ -34,7 +34,7 @@ async fn run_cli(args : Array[String]) -> @process.ProcessResult {
 async test "CLI positive negative and incomplete exit codes with clean JSON stdout" {
   @support.with_fixture() <| fixture => {
     let dir = @fs.tmpdir(prefix="sqlmap-cli-codes-")
-    defer @fs.rmdir(dir, recursive=true)
+    defer @fs.remove(dir, recursive=true)
     for
       (path, expected) in [
         ("/numeric?id=1", 1),
@@ -64,7 +64,7 @@ async test "CLI positive negative and incomplete exit codes with clean JSON stdo
 async test "CLI output file contains the report and stdout stays empty" {
   @support.with_fixture() <| fixture => {
     let dir = @fs.tmpdir(prefix="sqlmap-cli-")
-    defer @fs.rmdir(dir, recursive=true)
+    defer @fs.remove(dir, recursive=true)
     let path = dir + "/report.json"
     let result = run_cli([
       "-u",
@@ -96,7 +96,7 @@ async test "CLI configuration errors use stderr and exit 2" {
 async test "CLI URL file mixed results and raw HTTP request file" {
   @support.with_fixture() <| fixture => {
     let dir = @fs.tmpdir(prefix="sqlmap-input-")
-    defer @fs.rmdir(dir, recursive=true)
+    defer @fs.remove(dir, recursive=true)
     let list = dir + "/urls.txt"
     @fs.write_text(
       list,

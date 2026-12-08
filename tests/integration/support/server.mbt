@@ -30,7 +30,7 @@ pub async fn Fixture::start() -> Fixture {
 
 ///|
 pub fn Fixture::url(self : Fixture) -> String {
-  "http://127.0.0.1:\{self.server.addr.port()}"
+  "http://127.0.0.1:\{self.server.local_addr().port}"
 }
 
 ///|
@@ -67,15 +67,7 @@ pub async fn Fixture::serve(self : Fixture) -> Unit {
       .map(p => p.value)
       .unwrap_or("1")
     let value = if route == "/json" {
-      match
-        (@json.parse(body) catch {
-          InvalidChar(_, _)
-          | InvalidEof
-          | InvalidNumber(_, _)
-          | InvalidIdentEscape(_)
-          | DuplicateKey(_, _)
-          | DepthLimitExceeded => Json::null()
-        }) {
+      match (@json.parse(body) catch { @json.ParseError::_ => Json::null() }) {
         { "filter": { "id": String(value), .. }, .. } => value
         { "filter": { "id": Number(n, ..), .. }, .. } => n.to_string()
         _ => "1"
@@ -149,7 +141,7 @@ pub async fn Fixture::serve(self : Fixture) -> Unit {
         },
       )
     }
-    conn.write_string(response.body)
+    conn.text.write(response.body)
     conn.end_response()
   })
 }

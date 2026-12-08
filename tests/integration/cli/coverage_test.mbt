@@ -2,7 +2,7 @@
 async test "CLI empty discovery and disabled POST forms produce incomplete JSON and text" {
   @support.with_fixture() <| fixture => {
     let dir = @fs.tmpdir(prefix="sqlmap-empty-")
-    defer @fs.rmdir(dir, recursive=true)
+    defer @fs.remove(dir, recursive=true)
     for path in ["/empty", "/post-only"] {
       let before = fixture.requests
       let result = run_cli([
@@ -68,7 +68,7 @@ async test "CLI empty discovery and disabled POST forms produce incomplete JSON 
 async test "CLI mixed discovery batch continues scanning targets with parameters" {
   @support.with_fixture() <| fixture => {
     let dir = @fs.tmpdir(prefix="sqlmap-mixed-discovery-")
-    defer @fs.rmdir(dir, recursive=true)
+    defer @fs.remove(dir, recursive=true)
     let path = dir + "/urls.txt"
     @fs.write_text(
       path,
@@ -104,7 +104,7 @@ async test "CLI mixed discovery batch continues scanning targets with parameters
 async test "CLI lost redirect coverage has exit 2 and preserves accurate tested counts" {
   @support.with_fixture() <| fixture => {
     let dir = @fs.tmpdir(prefix="sqlmap-redirect-coverage-")
-    defer @fs.rmdir(dir, recursive=true)
+    defer @fs.remove(dir, recursive=true)
     for
       (path, expected_tested, expected_requests) in [
         ("/private?id=1", 0, 1),

@@ -16,7 +16,9 @@ fn initialize_session(ctx : @core.ScanContext) -> Unit {
     .map(t => @parse.render_template(t))
     .unwrap_or(@parse.request(ctx.target, ctx.options))
   // Hash the entire request, including credential values. Persist no request/header text.
-  let target_key = "v2:" + digest(request.to_json().stringify()) + ":"
+  let target_key = "v2:" +
+    digest(@json.ToJson::to_json(request).stringify()) +
+    ":"
   let config = {
     ..ctx.options,
     output_dir: "",
@@ -27,7 +29,7 @@ fn initialize_session(ctx : @core.ScanContext) -> Unit {
     time_limit_ms: None,
   }
   ctx.session_key = target_key +
-    digest(config.to_json().stringify() + ":plugins-0.2.0")
+    digest(@json.ToJson::to_json(config).stringify() + ":plugins-0.2.0")
   if ctx.session is Some(store) {
     if ctx.options.flush_session {
       clear_session(ctx, store, target_key, "Failed to clear cache")

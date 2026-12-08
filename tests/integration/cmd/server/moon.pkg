@@ -1,6 +1,5 @@
 import {
   "moonbit-community/sqlmap-integration/support",
-  "moonbitlang/core/async",
   "moonbitlang/core/async/stdio",
 }
 

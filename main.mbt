@@ -71,7 +71,7 @@ async fn run() -> Int32 {
     @fs.mkdir(
       options.output_dir,
       recursive=true,
-      allow_exist=true,
+      allow_existing=true,
       permission=0o700,
     )
     options.output_dir + "/session.sqlite3"
@@ -112,8 +112,7 @@ async fn run() -> Int32 {
 ///|
 async fn write_failure(message : String) -> Int32 {
   @stdio.stderr.text.write(message + "\n") catch {
-    @os_error.OsError::_ => ()
-    err => raise err
+    @io.WriterError::_ => ()
   }
   2
 }

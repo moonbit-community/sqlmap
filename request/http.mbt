@@ -57,7 +57,7 @@ pub impl @core.Transport for HttpTransport with fn exchange(
     "TRACE" => Trace
     _ => Extension(request.http_method)
   }
-  let conn = client.request(verb, request.url, extra_headers~)
+  let conn = client.request_stream(verb, request.url, extra_headers~)
   defer conn.close()
   if body is Some(bytes) {
     conn.write(bytes)
@@ -68,7 +68,7 @@ pub impl @core.Transport for HttpTransport with fn exchange(
     if chunk.length() > max_response_bytes - buffer.length() {
       raise ResponseTooLarge(max_response_bytes)
     }
-    buffer.write_bytes(chunk)
+    buffer.write_bytesview(chunk)
   }
   // Strict UTF-8: unsupported encodings are failures, not altered evidence.
   {
