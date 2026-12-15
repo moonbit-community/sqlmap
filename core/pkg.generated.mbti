@@ -26,6 +26,7 @@ pub fn BatchReport::exit_code(Self) -> Int32
 #derive(Eq, @debug.Debug)
 pub(all) enum CliAction {
   Help
+  Version(String)
   Run(CliConfig)
 }
 

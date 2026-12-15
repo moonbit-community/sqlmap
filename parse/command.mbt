@@ -20,6 +20,7 @@ fn value_option(
 fn cli_command() -> @argparse.Command {
   @argparse.Command(
     "sqlmap",
+    version=MODULE_VERSION,
     about=(
       #|SQL injection detection and reporting.
       #|Exit codes: 0 complete with no findings; 1 findings; 2 configuration error or incomplete task (takes priority).

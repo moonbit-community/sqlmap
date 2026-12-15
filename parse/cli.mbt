@@ -52,8 +52,8 @@ pub fn cli(args : Array[String]) -> @core.CliAction raise @core.ConfigError {
   let matches = match cli_command().parse_outcome(argv=args[:]) {
     Parsed(matches) => matches
     Help(_) => return Help
+    Version(text) => return Version(text)
     Failed(error) => raise ConfigError(error.to_string())
-    Version(_) => raise ConfigError("Version information is not available")
   }
   let mut url : String? = None
   let mut input_file : String? = None

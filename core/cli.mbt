@@ -20,5 +20,6 @@ pub(all) struct CliConfig {
 #derive(Debug, Eq)
 pub(all) enum CliAction {
   Help
+  Version(String)
   Run(CliConfig)
 }

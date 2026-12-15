@@ -1,9 +1,15 @@
 ///|
 async fn run() -> Int32 {
-  let action = @parse.cli(@env.args()[1:].to_owned())
-  guard action is Run(config) else {
-    @stdio.stdout.text.write(@parse.cli_help())
-    return 0
+  let config = match @parse.cli(@env.args()[1:].to_owned()) {
+    Help => {
+      @stdio.stdout.text.write(@parse.cli_help())
+      return 0
+    }
+    Version(text) => {
+      @stdio.stdout.text.write(text + "\n")
+      return 0
+    }
+    Run(config) => config
   }
   let options = config.options
   let templates : Array[@core.RequestTemplate] = []
